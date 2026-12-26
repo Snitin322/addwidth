@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Addwith quotation maker</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--navy:#0f4a7d;--deep:#0a3357;--tan:#eabf7b;--sand:#f3ede4;--line:#d9d0c3;--ink:#1d2530;--soft:#5a6370;--red:#b3261e}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--sand);color:var(--ink);font:16px/1.45 Mukta,"Nirmala UI","Segoe UI",Arial,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:42px;padding:6px 14px;border:1px solid var(--line);border-radius:6px;background:#fff;font-weight:500}
+button:hover{border-color:var(--navy)}
+button.go{background:var(--tan);border-color:var(--tan);color:var(--deep);font-weight:700}
+button.main{background:var(--navy);border-color:var(--navy);color:#fff}
+button.txt{border-color:transparent;background:none;color:var(--navy);padding:6px 8px}
+button.txt:hover{text-decoration:underline}
+button.del{color:var(--red)}
+button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid #4d9de0;outline-offset:1px}
+input,select,textarea{width:100%;min-height:42px;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:#fff}
+textarea{resize:vertical;line-height:1.5}
+label{display:block;font-size:14px;color:var(--soft)}
+label>input,label>select,label>textarea{color:var(--ink);font-size:16px;margin-top:2px}
+h2,h3{margin:0;line-height:1.2}
+
+.bar{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px max(16px,2vw)}
+.bar h1{font-size:20px;margin:0 auto 0 0;font-weight:600}
+.bar button:not(.go){background:transparent;color:#fff;border-color:#ffffff59}
+.bar button:not(.go):hover{background:#ffffff1f}
+.tabs{display:none}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;padding:20px max(16px,2vw) 60px;max-width:1720px;margin:auto}
+.view{position:sticky;top:82px;align-self:start;max-height:calc(100vh - 100px);overflow:auto;border:1px solid var(--line);background:#fff}
+
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:16px}
+.card>h2{font-size:20px;color:var(--navy);margin-bottom:12px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}
+.wide{grid-column:1/-1}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hint{font-size:14px;color:var(--soft);margin:8px 0 0}
+.warn{color:var(--red);font-weight:500}
+.sec{padding:0;overflow:hidden}
+.sech{background:var(--deep);padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.sech button{background:none;color:#fff;border-color:#ffffff4d;padding:6px 10px;font-size:14px}
+.sech input{font-weight:600}
+.secb{padding:12px}
+.item{border-top:1px solid var(--line);padding:12px 0}
+.item:first-of-type{border-top:0}
+.top{display:grid;grid-template-columns:26px minmax(0,1fr) auto auto;gap:6px;align-items:center}
+.top b{color:var(--navy)}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:8px;margin-top:8px;align-items:end}
+.nums .amt{text-align:right;font-weight:600;white-space:nowrap;padding-bottom:4px}
+.amt small{display:block;font-weight:400;color:var(--soft)}
+.line{display:grid;grid-template-columns:minmax(0,1fr) 110px 42px;gap:8px;margin-bottom:8px}
+.line button{padding:0}
+#ed [data-a=make][aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.sum{font-size:24px;font-weight:700;color:var(--navy)}
+.chk{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:16px;min-height:42px}
+.chk input{width:20px;min-height:20px;height:20px;margin:0;flex:none}
+
+dialog{border:0;border-radius:10px;padding:20px;width:min(900px,calc(100vw - 24px));max-height:88vh;color:var(--ink)}
+dialog::backdrop{background:#0a3357a6}
+.dh{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.dh h2{color:var(--navy);font-size:22px}
+.rate{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,2fr) 90px 110px 42px;gap:8px;margin-bottom:8px}
+.rate button{padding:0}
+.saved{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;border-top:1px solid var(--line);padding:10px 0}
+.saved small{color:var(--soft);display:block}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--deep);color:#fff;border-radius:8px;padding:10px 16px;display:none;gap:12px;align-items:center;z-index:9;max-width:calc(100vw - 24px)}
+#toast.on{display:flex}#toast button{min-height:34px;color:var(--deep);flex:none}
+
+/* the quotation itself */
+#doc{width:794px;padding:42px 45px;background:#fff;font-size:13.5px;line-height:1.4;zoom:var(--z,1);overflow-wrap:anywhere}
+#doc p{margin:0}
+.head{display:flex;justify-content:space-between;align-items:center;gap:24px;border-bottom:4px solid var(--navy);padding-bottom:12px}
+.head .logo svg,.head .logo img{display:block;height:92px;width:auto;max-width:240px;object-fit:contain}
+.head .co{text-align:right;color:var(--soft)}
+.head .co strong{display:block;font-size:19px;color:var(--navy);line-height:1.2}
+#doc h2{font-size:25px;color:var(--navy);margin:18px 0 12px}
+.meta{display:grid;grid-template-columns:1.35fr 1fr;gap:24px;margin-bottom:18px}
+.meta dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 14px;align-content:start}
+.meta dt{color:var(--soft)}.meta dd{margin:0;font-weight:600;white-space:pre-line}
+#doc table{width:100%;border-collapse:collapse}
+#doc th{background:var(--navy);color:#fff;font-weight:600;text-align:left;padding:7px 8px}
+#doc td{padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+#doc .r{text-align:right;white-space:nowrap}
+#doc .n{width:40px;white-space:nowrap}
+#doc tr.s td{background:#f8e8cc;color:var(--deep);font-weight:700;font-size:14.5px;border:0}
+#doc tr.t td{white-space:pre-line;color:var(--soft)}
+#doc td small{display:block;font-size:12.5px;color:var(--soft);white-space:pre-line}
+#doc td b{font-weight:600}
+.tot{margin:14px 0 0 auto;width:400px;break-inside:avoid}
+.tot div{display:flex;justify-content:space-between;gap:16px;padding:4px 10px}
+.tot .f{background:var(--navy);color:#fff;font-size:19px;font-weight:700;padding:8px 10px;margin-top:4px}
+.words{text-align:right;margin-top:6px!important;color:var(--soft)}
+.blk{margin-top:18px}
+#doc h3{font-size:15.5px;color:var(--navy);margin-bottom:5px;break-after:avoid}
+.blk ul{margin:0;padding-left:18px}.blk li{break-inside:avoid;padding:1px 0}
+.keep{break-inside:avoid}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.pay{max-width:480px}
+.sign{display:grid;grid-template-columns:1fr 1fr;gap:80px;margin-top:64px;break-inside:avoid;text-align:center}
+.sign div{border-top:1px solid var(--ink);padding-top:5px}
+.bye{text-align:center;color:var(--navy);font-weight:600;margin-top:20px!important}
+
+@media(max-width:1000px){
+ .tabs{display:flex;gap:0;width:100%;order:9}.tabs button{flex:1;border-radius:0}
+ .tabs button[aria-pressed=true]{background:#fff!important;color:var(--navy)!important;font-weight:700}
+ main{display:block}.view{position:static;max-height:none;display:none}
+ body.pv .view{display:block}body.pv #ed{display:none}
+}
+@media(max-width:600px){
+ .bar{position:static}.bar h1{width:100%}.bar button{flex:1 1 40%;padding:6px 8px}.bar .go{flex-basis:100%}
+ .sech{grid-template-columns:minmax(0,1fr)}
+ .rate{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 42px;border-top:1px solid var(--line);padding-top:8px}
+ .rate>:nth-child(1),.rate>:nth-child(2){grid-column:1/-1}
+}
+@page{size:A4;margin:12mm 12mm 15mm;@top-left{content:""}@top-center{content:""}@top-right{content:""}@bottom-left{content:""}@bottom-center{content:""}@bottom-right{content:"Page " counter(page) " of " counter(pages);font:9pt Arial,sans-serif;color:#5a6370}}
+@media print{
+ body{background:#fff}
+ .bar,#ed,#toast,dialog{display:none!important}
+ main,.view{display:block!important;position:static;padding:0;margin:0;border:0;max-width:none;max-height:none;overflow:visible}
+ #doc{zoom:1;width:auto;padding:0}
+ #doc *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #doc thead{display:table-header-group}#doc tr{break-inside:avoid}#doc tr.s,#doc tr.t{break-after:avoid}
+}
+</style>
+</head>
+<body>
+<header class="bar">
+ <h1>Quotation maker</h1>
+ <button data-a="new">New quote</button>
+ <button data-a="saved">Saved quotes</button>
+ <button data-a="rates">My rates</button>
+ <button data-a="biz">Business details</button>
+ <button class="go" data-a="pdf">Download PDF</button>
+ <div class="tabs"><button data-a="tabE" id="tabE" aria-pressed="true">Edit</button><button data-a="tabP" id="tabP" aria-pressed="false">Preview</button></div>
+</header>
+<main>
+ <div id="ed"></div>
+ <div class="view" id="view"><article id="doc"></article></div>
+</main>
+<datalist id="names"></datalist>
+<dialog id="dlg"></dialog>
+<input type="file" id="file" hidden>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const KEY='addwith-quotes-v1', UNITS=['Sqft','Rft','Nos','Set','Roll','Lump sum'];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const num=v=>{const n=parseFloat(String(v??'').replace(/[,₹\s]/g,''));return isFinite(n)&&n>0?n:0};
+const inr=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const qtyf=n=>n.toLocaleString('en-IN',{maximumFractionDigits:2});
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const lines=s=>String(s||'').split('\n').map(x=>x.trim()).filter(Boolean);
+const copy=o=>JSON.parse(JSON.stringify(o));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const showDate=(s,add=0)=>{const [y,m,d]=String(s).split('-').map(Number);return y&&m&&d?new Date(y,m-1,d+add).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}):''};
+
+const LOGO=`<svg viewBox="0 0 150 128" role="img" aria-label="Addwith"><path d="M72 9h26v5l9 8H63l9-8z" fill="#7b4a32" transform="translate(-52 0)"/><path d="M95 9h34v44H95z" fill="#e6e1dc" stroke="#8b8178"/><path d="M14 58h115v36H14z" fill="#eabf7b"/><path d="M71.500 58v36" stroke="#8a5a2b"/><path d="M68 72v8M75 72v8M100 30v8" stroke="#7b4a32" stroke-width="1.800"/><path d="M8 6h124v91H11V60q0-6 6-6h115" fill="none" stroke="#0f4a7d" stroke-width="6"/><text x="75" y="122" text-anchor="middle" textLength="140" font-family="Mukta,Arial,sans-serif" font-size="20" font-weight="600" fill="#0f4a7d">ADDWITH</text></svg>`;
+
+/* ---------- ready-made templates: edit names and terms here ---------- */
+const bySize=u=>u==='Sqft'||u==='Rft'; // these start with no quantity, so a missing size is never priced as 1
+const I=(name,unit='Nos',spec='',qty=bySize(unit)?'':'1')=>({name,spec,w:'',h:'',qty,unit,rate:''});
+const PAY=[['Advance',10],['After colour final',40],['On material delivery',40],['After installation',10]].map(([name,pct])=>({name,pct:String(pct)}));
+const TERMS='Cost will change if there is any change in drawing or measurement.\nCivil work is not included.\nElectronic appliances are not included (chimney, cook top, RO, geyser, microwave, OTG).';
+const T={
+ kitchen:{label:'Modular kitchen',title:'Modular kitchen quotation',mode:'lump',
+  specs:'Hinges and lift-ups with soft close\nTandem boxes in Hettich / Hafele\nAnti-skid mat in all drawers\nExtra hardware included (gitti, screw, L patti, self support etc.)\nTransportation included\nComplete kitchen installed by company',
+  sections:[['Base unit','Shutter: Acrylic in HDHMR\nHandle: J-profile\nUnit type: Tandem box',[I('Cutlery box'),I('Plate box'),I('Thali box'),I('Multipurpose (plain) box','Nos','','4'),I('Bottle pull-out (B.P.O.)'),I('Openable shutter for sink'),I('Openable shutter for cylinder')]],
+   ['Wall unit','Shutter: Acrylic in HDHMR\nCarcass: HDHMR with fabric sheet',[I('Bi-fold lift-up box with shelf','Nos','','3'),I('Multipurpose box with shelf'),I('Blind corner box with shelf'),I('Fridge upper side box')]]]},
+ wardrobe:{label:'Wardrobe',title:'Modular wardrobe quotation',mode:'items',
+  specs:'Board: HDHMR (Action Tesa / Green / Century)\nShutter: Laminate (matt / high gloss)\nHardware: Hettich / Hafele (sliding / hinge)\nHandle: Concealed / regular (8-10")',
+  sections:[['Room 1','',[I('Wardrobe - sliding','Sqft','With 8 drawers'),I('Loft storage','Sqft','Swing shutters')]],['Room 2','',[I('Wardrobe - swing','Sqft','With 4 drawers'),I('Loft storage','Sqft','Swing shutters'),I('Dress unit','Sqft','Swing shutters')]]]},
+ interior:{label:'Full home interior',title:'Home interior quotation',mode:'items',
+  specs:'Board: HDHMR / ply with approved laminate\nHardware: Soft close, Hettich / Hafele',
+  sections:[['Living room','',[I('TV unit','Sqft'),I('Crockery unit','Sqft','Glass shutter with aluminium profile'),I('Mandir unit','Sqft'),I('Shoe rack','Sqft')]],
+   ['Kitchen','',[I('Complete modular kitchen','Sqft')]],
+   ['Bedroom 1','',[I('Bed with storage','Nos','With upholstered headboard'),I('Side table','Nos','','2'),I('Wardrobe - sliding','Sqft'),I('Dress unit','Sqft')]],
+   ['Ceiling, electrical and paint','',[I('False ceiling','Sqft'),I('Profile light','Rft'),I('Cove light','Rft'),I('Electrical work','Lump sum'),I('Wall and ceiling paint','Sqft')]]]},
+ furniture:{label:'Furniture',title:'Furniture quotation',mode:'items',specs:'Structure: HDHMR / ply with approved finish',
+  sections:[['Furniture','',[I('Sofa','Set'),I('Centre table'),I('Dining table','Set'),I('Bed with storage'),I('Side table','Nos','','2'),I('Study table')]]]},
+ ceiling:{label:'Ceiling, electrical and paint',title:'Ceiling, electrical and paint quotation',mode:'items',specs:'',
+  sections:[['False ceiling','',[I('False ceiling','Sqft'),I('Cove light','Rft'),I('Profile light','Rft')]],['Electrical','',[I('Electrical work','Lump sum'),I('Spot light')]],['Paint','',[I('Wall and ceiling paint','Sqft'),I('Wallpaper','Roll')]]]},
+ bathroom:{label:'Bathroom',title:'Bathroom quotation',mode:'items',specs:'',
+  sections:[['Bathroom','',[I('Vanity unit'),I('LED mirror'),I('Glass partition','Sqft'),I('Plumbing work','Lump sum')]]]},
+ office:{label:'Office or shop',title:'Office interior quotation',mode:'items',specs:'Board: HDHMR / ply with approved laminate',
+  sections:[['Work area','',[I('Workstation'),I('Storage unit','Sqft'),I('Glass partition','Sqft'),I('Wall panelling','Sqft')]],['Reception','',[I('Reception counter'),I('Sofa','Set')]]]},
+ blank:{label:'Other work (blank)',title:'Quotation',mode:'items',specs:'',sections:[['Section 1','',[I('')]]]}
+};
+const MORE=[['Wallpaper','Roll'],['Wall panelling','Sqft'],['Study table','Nos'],['Sofa','Set'],['Centre table','Nos'],['Dining table','Set'],['Vanity unit','Nos'],['LED mirror','Nos'],['Glass partition','Sqft'],['Deep cleaning','Lump sum']];
+
+/* ---------- saved data ---------- */
+function startRates(){
+ const seen={};
+ for(const t of Object.values(T))for(const s of t.sections)for(const i of s[2])if(i.name)seen[i.name]??=i.unit;
+ for(const [n,u] of MORE)seen[n]??=u;
+ return Object.entries(seen).map(([name,unit])=>({name,spec:'',unit,rate:''}));
+}
+const BIZ={name:'Addwith Interior',phone:'+91 7014 960 889',email:'',address:'',gstin:'',bank:'',logo:''};
+const str=(o,ks)=>Object.fromEntries(ks.map(k=>[k,String(o?.[k]??'')]));
+const arr=a=>Array.isArray(a)?a:[];
+const logoOk=s=>/^data:image\/(png|jpeg|webp);base64,[\w+/=]+$/.test(s)?s:'';
+function fixQ(q){ // make any stored or imported quote safe to use
+ const o=str(q,['id','no','date','title','valid','lump','disc','discType','gst','specs','terms','size','mode','kind','fresh']);
+ o.id||=uid();if(!UNITSZ[o.size])o.size='in';if(o.mode!=='lump')o.mode='items';if(o.discType!=='pct')o.discType='amt';
+ o.showRates=q?.showRates!==false;o.gstOn=!!q?.gstOn;o.updated=Number(q?.updated)||0;
+ o.client=str(q?.client,['name','phone','address','project']);
+ o.sections=arr(q?.sections).map(s=>({...str(s,['title','note']),items:arr(s?.items).map(i=>{const x=str(i,['name','spec','w','h','qty','unit','rate']);if(!UNITS.includes(x.unit))x.unit='Nos';return x})}));
+ o.charges=arr(q?.charges).map(c=>str(c,['name','amt']));o.pay=arr(q?.pay).map(c=>str(c,['name','pct']));
+ return o;
+}
+const UNITSZ={in:12,ft:1,mm:304.8};
+const SZNAME={in:'inch',ft:'feet',mm:'mm'};
+function fixDb(d){
+ const b={...BIZ,...str({...BIZ,...d?.biz},Object.keys(BIZ))};b.logo=logoOk(b.logo);
+ return {biz:b,rates:d&&Array.isArray(d.rates)?d.rates.map(r=>{const x=str(r,['name','spec','unit','rate']);if(!UNITS.includes(x.unit))x.unit='Nos';return x}):startRates(),quotes:arr(d?.quotes).map(fixQ),cur:String(d?.cur??'')};
+}
+let db,q;
+function load(){let d=null;try{d=JSON.parse(localStorage.getItem(KEY))}catch{}db=fixDb(d);q=db.quotes.find(x=>x.id===db.cur)||db.quotes[0]||null;if(!q)makeNew('kitchen')}
+function save(){
+ db.cur=q.id;
+ try{localStorage.setItem(KEY,JSON.stringify(db));return true}
+ catch{toast('Could not save in this browser. Use Saved quotes > Back up to keep a copy.');return false}
+}
+function nextNo(){
+ const y=new Date().getFullYear(),p='AW-'+y+'-';
+ const m=Math.max(0,...db.quotes.filter(x=>x.no.startsWith(p)).map(x=>parseInt(x.no.slice(p.length))||0));
+ return p+String(m+1).padStart(3,'0');
+}
+const findRate=n=>db.rates.find(r=>r.name.trim()&&r.name.trim().toLowerCase()===String(n).trim().toLowerCase());
+function makeNew(k){
+ const t=T[k];if(q?.fresh)db.quotes=db.quotes.filter(x=>x.id!==q.id); // an untouched quote is replaced, not piled up
+ q=fixQ({id:uid(),kind:k,fresh:'1',no:nextNo(),date:today(),title:t.title,valid:'7',mode:t.mode,gst:'18',size:'in',specs:t.specs,terms:TERMS,pay:PAY,updated:Date.now(),
+  sections:t.sections.map(([title,note,items])=>({title,note,items:items.map(i=>{const r=findRate(i.name);return r&&num(r.rate)?{...i,unit:r.unit,qty:bySize(r.unit)?'':i.qty||'1',rate:r.rate,spec:i.spec||r.spec}:i})}))});
+ db.quotes.unshift(q);save();
+}
+
+/* ---------- calculation ---------- */
+const r2=n=>Math.round((n+Number.EPSILON)*100)/100;
+function measure(i){ // quantity that gets multiplied by the rate
+ const f=UNITSZ[q.size],w=num(i.w)/f,h=num(i.h)/f,n=num(i.qty);
+ if(i.unit==='Sqft'&&w&&h)return r2(w*h*(n||1));
+ if(i.unit==='Rft'&&w)return r2(w*(n||1));
+ return n;
+}
+const amount=i=>Math.round(measure(i)*num(i.rate));
+const secTotal=s=>s.items.reduce((a,i)=>a+amount(i),0);
+function calc(){
+ const work=q.mode==='lump'?Math.round(num(q.lump)):q.sections.reduce((a,s)=>a+secTotal(s),0);
+ const extra=q.charges.reduce((a,c)=>a+Math.round(num(c.amt)),0),sub=work+extra;
+ const disc=Math.min(sub,Math.round(q.discType==='pct'?sub*num(q.disc)/100:num(q.disc)));
+ const net=sub-disc,gst=q.gstOn?Math.round(net*num(q.gst)/100):0;
+ return {work,extra,sub,disc,net,gst,total:net+gst};
+}
+function payAmounts(total){ // last stage takes rounding, so stages add up exactly
+ const p=q.pay.map(x=>num(x.pct)),full=Math.abs(p.reduce((a,b)=>a+b,0)-100)<.001;
+ const a=p.map(x=>Math.round(total*x/100));
+ if(full&&a.length){const last=p.findLastIndex(x=>x>0);a[last]+=total-a.reduce((x,y)=>x+y,0)}
+ return a;
+}
+function words(n){
+ const o='Zero One Two Three Four Five Six Seven Eight Nine Ten Eleven Twelve Thirteen Fourteen Fifteen Sixteen Seventeen Eighteen Nineteen'.split(' '),t='  Twenty Thirty Forty Fifty Sixty Seventy Eighty Ninety'.split(' ');
+ const f=n=>n<20?o[n]:n<100?t[n/10|0]+(n%10?' '+o[n%10]:''):[[1e7,'Crore'],[1e5,'Lakh'],[1e3,'Thousand'],[100,'Hundred']].reduce((r,[v,w])=>r??(n>=v?f(Math.floor(n/v))+' '+w+(n%v?' '+f(n%v):''):null),null);
+ return 'Rupees '+f(n)+' only';
+}
+
+/* ---------- quotation (preview and PDF) ---------- */
+function renderDoc(){
+ const b=db.biz,c=calc(),lump=q.mode==='lump',rates=!lump&&q.showRates;
+ const sized=q.sections.some(s=>s.items.some(i=>num(i.w)||num(i.h)));
+ const cols=3+(sized?1:0)+(rates?2:0);
+ const size=i=>{const w=num(i.w),h=num(i.h);if(!w&&!h)return'';const n=num(i.qty),u={in:'in',ft:'ft',mm:'mm'}[q.size];
+  return [w,h].filter(Boolean).map(qtyf).join(' × ')+' '+u+(n>1&&(i.unit==='Sqft'&&w&&h||i.unit==='Rft'&&w)?`, ${qtyf(n)} nos`:'')};
+ const qt=i=>{const m=measure(i);return i.unit==='Lump sum'&&m===1?'Lump sum':m?qtyf(m)+' '+esc(i.unit):''};
+ const rows=q.sections.map((s,x)=>`<tr class="s"><td>${String.fromCharCode(65+x%26)}</td><td colspan="${cols-(rates?2:1)}">${esc(s.title)}</td>${rates?`<td class="r">${secTotal(s)?inr(secTotal(s)):''}</td>`:''}</tr>`
+  +(s.note.trim()?`<tr class="t"><td></td><td colspan="${cols-1}">${esc(s.note.trim())}</td></tr>`:'')
+  +s.items.filter(i=>i.name.trim()||i.spec.trim()||num(i.rate)).map((i,n)=>`<tr><td>${n+1}</td><td><b>${esc(i.name)}</b>${i.spec.trim()?`<small>${esc(i.spec.trim())}</small>`:''}</td>${sized?`<td class="r">${size(i)}</td>`:''}<td class="r">${qt(i)}</td>${rates?`<td class="r">${num(i.rate)?'₹'+qtyf(num(i.rate)):'–'}</td><td class="r">${amount(i)?inr(amount(i)):'–'}</td>`:''}</tr>`).join('')).join('');
+ const li=(h,s)=>lines(s).length?`<div class="blk"><h3>${h}</h3><ul>${lines(s).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:'';
+ const dl=o=>'<dl>'+o.filter(x=>String(x[1]).trim()).map(x=>`<dt>${x[0]}</dt><dd>${esc(x[1])}</dd>`).join('')+'</dl>';
+ const tl=(a,v,k='')=>`<div class="${k}"><span>${a}</span><span>${v}</span></div>`;
+ const pa=payAmounts(c.total),days=Math.round(num(q.valid));
+ const pay=q.pay.filter(p=>num(p.pct));
+ $('#doc').innerHTML=`<header class="head"><div class="logo">${b.logo?`<img src="${esc(b.logo)}" alt="">`:LOGO}</div>
+ <div class="co"><strong>${esc(b.name)}</strong>${[b.phone,b.email].filter(Boolean).map(esc).join('<br>')}${b.address?`<div style="white-space:pre-line">${esc(b.address)}</div>`:''}${b.gstin?`<div>GSTIN: ${esc(b.gstin)}</div>`:''}</div></header>
+ <h2>${esc(q.title)}</h2>
+ <div class="meta">${dl([['Client',q.client.name],['Contact',q.client.phone],['Address',q.client.address],['Project',q.client.project]])}
+ ${dl([['Quotation no.',q.no],['Date',showDate(q.date)],['Valid till',days?showDate(q.date,days):'']])}</div>
+ <table><thead><tr><th class="n">No.</th><th>Description</th>${sized?'<th class="r">Size</th>':''}<th class="r">Quantity</th>${rates?'<th class="r">Rate</th><th class="r">Amount</th>':''}</tr></thead><tbody>${rows}</tbody></table>
+ <div class="tot">${c.sub!==c.total||q.charges.some(x=>num(x.amt))?tl('Work value',inr(c.work)):''}
+ ${q.charges.filter(x=>num(x.amt)).map(x=>tl(esc(x.name||'Other charges'),inr(num(x.amt)))).join('')}
+ ${c.disc?tl('Discount'+(q.discType==='pct'?` (${qtyf(Math.min(100,num(q.disc)))}%)`:''),'− '+inr(c.disc)):''}
+ ${c.gst?(c.net!==c.work?tl('Total before GST',inr(c.net)):'')+tl(`GST (${qtyf(num(q.gst))}%)`,inr(c.gst)):''}
+ ${tl('Total',inr(c.total),'f')}
+ <p class="words">${c.total?words(c.total):''}${q.gstOn?'':(c.total?'<br>':'')+'GST not included'}</p></div>
+ ${pay.length?`<div class="blk keep pay"><h3>Payment schedule</h3><table><tbody>${q.pay.map((p,i)=>num(p.pct)?`<tr><td>${esc(p.name)}</td><td class="r">${qtyf(num(p.pct))}%</td><td class="r">${inr(pa[i])}</td></tr>`:'').join('')}</tbody></table></div>`:''}
+ ${li('Materials and inclusions',q.specs)}
+ ${li('Terms and conditions',q.terms+(days?`\nThis quotation is valid for ${days} day${days>1?'s':''}.`:''))}
+ ${b.bank.trim()?`<div class="blk keep"><h3>Bank details</h3><p style="white-space:pre-line">${esc(b.bank.trim())}</p></div>`:''}
+ <div class="sign"><div>Owner signature</div><div>Client signature</div></div><p class="bye">Thank you. Happy with Addwith.</p>`;
+}
+
+/* ---------- editor ---------- */
+const f=(l,k,v,x='')=>`<label ${x.includes('wide')?'class="wide"':''}>${l}<input data-k="${k}" value="${esc(v)}" ${x.replace('wide','')}></label>`;
+const N='inputmode="decimal" autocomplete="off"';
+const opt=(o,v)=>o.map(([a,b])=>`<option value="${a}" ${a===v?'selected':''}>${b}</option>`).join('');
+const sel=(l,k,o,v)=>`<label>${l}<select data-k="${k}">${opt(o,v)}</select></label>`;
+const unitO=UNITS.map(u=>[u,u]);
+function itemH(i,s,n){
+ const k=`sections.${s}.items.${n}.`,lump=q.mode==='lump',d=`data-s="${s}" data-i="${n}"`;
+ return `<div class="item"><div class="top"><b>${n+1}</b><input data-k="${k}name" value="${esc(i.name)}" list="names" placeholder="Item name" aria-label="Item name"><button data-a="iup" ${d} aria-label="Move item up" title="Move up" ${n?'':'disabled'}>↑</button><button class="del" data-a="idel" ${d} aria-label="Remove item" title="Remove">✕</button></div>
+ <textarea rows="1" data-k="${k}spec" placeholder="Details: material, finish, drawers (optional)" aria-label="Item details" style="margin-top:8px">${esc(i.spec)}</textarea>
+ <div class="nums">${f('Width',k+'w',i.w,N)}${f('Height',k+'h',i.h,N)}${f('Qty',k+'qty',i.qty,N)}${sel('Unit',k+'unit',unitO,i.unit)}${lump?'':f('Rate ₹',k+'rate',i.rate,N)}<div class="amt" id="a${s}-${n}"></div></div>
+ ${lump?'':`<button class="txt" data-a="irate" ${d}>Save this rate to My rates</button>`}</div>`;
+}
+function renderEd(){
+ const lump=q.mode==='lump';
+ $('#names').innerHTML=db.rates.filter(r=>r.name.trim()).map(r=>`<option value="${esc(r.name)}">`).join('');
+ $('#ed').innerHTML=`<section class="card"><h2>What is this quotation for?</h2><div class="row">${Object.entries(T).map(([k,t])=>`<button data-a="make" data-t="${k}" aria-pressed="${q.kind===k}">${t.label}</button>`).join('')}</div><p class="hint">Choosing a type starts a new quote. A quote you have already filled in stays in Saved quotes.</p></section>
+ <section class="card"><h2>Client</h2><div class="g">
+ ${f('Client name','client.name',q.client.name)}${f('Contact number','client.phone',q.client.phone,'inputmode="tel"')}${f('Site address','client.address',q.client.address)}${f('Project or type','client.project',q.client.project,'placeholder="L-shape kitchen, 2 BHK"')}</div></section>
+ <section class="card"><h2>Quotation</h2><div class="g">
+ ${f('Heading on PDF','title',q.title,'wide')}${f('Quotation no.','no',q.no)}${f('Date','date',q.date,'type="date"')}${f('Valid for (days)','valid',q.valid,N)}
+ ${sel('Pricing','mode',[['items','Rate for each item'],['lump','One total price']],q.mode)}
+ ${sel('Sizes are in','size',Object.entries(SZNAME),q.size)}
+ ${lump?f('Total price ₹','lump',q.lump,N):`<label class="chk"><input type="checkbox" data-k="showRates" ${q.showRates?'checked':''}>Show rates to client</label>`}</div></section>
+ ${q.sections.map((s,x)=>`<section class="card sec"><div class="sech"><input data-k="sections.${x}.title" value="${esc(s.title)}" aria-label="Section name" placeholder="Section name"><div class="row"><button data-a="sup" data-s="${x}" aria-label="Move section up" title="Move up" ${x?'':'disabled'}>↑</button><button data-a="scopy" data-s="${x}">Copy</button><button data-a="sdel" data-s="${x}">Remove</button></div></div>
+ <div class="secb"><textarea rows="${Math.max(1,lines(s.note).length)}" data-k="sections.${x}.note" aria-label="Section notes" placeholder="Notes for this section: shutter, handle, colour code (optional)">${esc(s.note)}</textarea>
+ ${s.items.map((i,n)=>itemH(i,x,n)).join('')}<div class="row" style="justify-content:space-between"><button data-a="iadd" data-s="${x}">Add item</button><strong id="s${x}"></strong></div></div></section>`).join('')}
+ <button class="main" data-a="sadd" style="margin-bottom:16px">Add section</button>
+ <section class="card"><h2>Charges, discount and GST</h2>
+ ${q.charges.map((c,n)=>`<div class="line"><input data-k="charges.${n}.name" value="${esc(c.name)}" placeholder="Design fee, transport" aria-label="Charge name"><input data-k="charges.${n}.amt" value="${esc(c.amt)}" ${N} placeholder="₹" aria-label="Charge amount"><button class="del" data-a="cdel" data-i="${n}" aria-label="Remove charge">✕</button></div>`).join('')}
+ <button data-a="cadd">Add extra charge</button>
+ <div class="g" style="margin-top:12px">${f('Discount','disc',q.disc,N)}${sel('Discount type','discType',[['amt','Amount in ₹'],['pct','Percent %']],q.discType)}
+ <label class="chk"><input type="checkbox" data-k="gstOn" ${q.gstOn?'checked':''}>Add GST</label>${f('GST %','gst',q.gst,N)}</div>
+ <p class="hint">Total</p><div class="sum" id="total"></div><p class="hint warn" id="miss"></p></section>
+ <section class="card"><h2>Payment schedule</h2>
+ ${q.pay.map((p,n)=>`<div class="line"><input data-k="pay.${n}.name" value="${esc(p.name)}" aria-label="Payment stage"><input data-k="pay.${n}.pct" value="${esc(p.pct)}" ${N} placeholder="%" aria-label="Percent"><button class="del" data-a="pdel" data-i="${n}" aria-label="Remove stage">✕</button></div>`).join('')}
+ <button data-a="padd">Add stage</button><p class="hint" id="paysum"></p></section>
+ <section class="card"><h2>Materials and terms</h2><div class="g">
+ <label class="wide">Materials and inclusions (one per line)<textarea rows="6" data-k="specs">${esc(q.specs)}</textarea></label>
+ <label class="wide">Terms and conditions (one per line)<textarea rows="5" data-k="terms">${esc(q.terms)}</textarea></label></div>
+ <p class="hint">Validity and GST lines are added to the PDF for you.</p></section>`;
+ refresh();
+}
+function refresh(){
+ const lump=q.mode==='lump',c=calc();let miss=0;
+ q.sections.forEach((s,x)=>{
+  s.items.forEach((i,n)=>{const e=$(`#a${x}-${n}`),m=measure(i);if(!lump&&i.name.trim()&&!amount(i))miss++;
+   if(e)e.innerHTML=`<small>${m?qtyf(m)+' '+esc(i.unit):''}</small>${lump?'':inr(amount(i))}`});
+  const e=$('#s'+x);if(e)e.textContent=lump?'':inr(secTotal(s));
+ });
+ $('#total').textContent=inr(c.total);
+ $('#miss').textContent=lump?(num(q.lump)?'':'Enter the total price in the Quotation box above.'):miss?`${miss} item${miss>1?'s have':' has'} no amount yet. Fill in the rate and size or quantity.`:'';
+ const p=r2(q.pay.reduce((a,x)=>a+num(x.pct),0)),ok=p===100||!q.pay.length;
+ $('#paysum').textContent=ok?'Stages add up to 100%.':`Stages add up to ${p}%, not 100%.`;$('#paysum').classList.toggle('warn',!ok);
+ if(!q.pay.length)$('#paysum').textContent='';
+ renderDoc();
+}
+
+/* ---------- dialogs ---------- */
+const dlg=$('#dlg'),toastEl=$('#toast');
+const freeToast=()=>{if(dlg.contains(toastEl))document.body.append(toastEl)}; // keep the message bar when a dialog redraws
+const open=(t,h)=>{freeToast();dlg.innerHTML=`<div class="dh"><h2>${t}</h2><button data-a="close">Close</button></div>${h}`;if(!dlg.open)dlg.showModal()};
+const dNew=()=>open('Start a new quote',`<div class="g">${Object.entries(T).map(([k,t])=>`<button class="main" data-a="make" data-t="${k}">${t.label}</button>`).join('')}</div><p class="hint">Your current quote stays in Saved quotes.</p>`);
+const dSaved=()=>open('Saved quotes',`<div class="row"><button data-a="backup">Back up to file</button><button data-a="restore">Restore from file</button></div><p class="hint">Quotes are saved only in this browser on this device. Take a backup regularly, or to move them to another device.</p>
+ ${db.quotes.map(x=>{const old=q;q=x;const t=calc().total;q=old;return `<div class="saved"><div><strong>${esc(x.client.name||'No client name')}</strong><small>${esc(x.no)}, ${showDate(x.date)}, ${esc(x.title)}, ${inr(t)}</small></div><div class="row"><button data-a="qopen" data-id="${esc(x.id)}">${x===q?'Open now':'Open'}</button><button data-a="qcopy" data-id="${esc(x.id)}">Copy</button><button class="del" data-a="qdel" data-id="${esc(x.id)}">Delete</button></div></div>`}).join('')}`);
+const dRates=()=>open('My rates',`<p class="hint" style="margin:0 0 12px">Fill in your usual rates once. New quotes and items you pick by name will use them. Quotes already made do not change.</p>
+ ${db.rates.map((r,n)=>`<div class="rate"><input data-r="${n}.name" value="${esc(r.name)}" placeholder="Item name" aria-label="Item name"><input data-r="${n}.spec" value="${esc(r.spec)}" placeholder="Usual details" aria-label="Usual details"><select data-r="${n}.unit" aria-label="Unit">${opt(unitO,r.unit)}</select><input data-r="${n}.rate" value="${esc(r.rate)}" ${N} placeholder="₹ rate" aria-label="Rate"><button class="del" data-a="rdel" data-i="${n}" aria-label="Remove rate">✕</button></div>`).join('')}<button class="main" data-a="radd">Add item</button>`);
+const dBiz=()=>{const b=db.biz,g=(l,k)=>`<label>${l}<input data-b="${k}" value="${esc(b[k])}"></label>`,ta=(l,k)=>`<label class="wide">${l}<textarea rows="3" data-b="${k}">${esc(b[k])}</textarea></label>`;
+ open('Business details',`<div class="g">${g('Business name','name')}${g('Phone','phone')}${g('Email','email')}${g('GSTIN','gstin')}${ta('Office address','address')}${ta('Bank or UPI details (printed on the PDF)','bank')}</div><div class="row" style="margin-top:12px"><button data-a="logo">Use my own logo file</button>${b.logo?'<button data-a="logox">Use the built-in logo</button>':''}</div>`)};
+
+let tt;
+function toast(m,undo){const t=toastEl;t.textContent=m;if(undo){const b=document.createElement('button');b.textContent='Undo';b.onclick=()=>{t.classList.remove('on');undo()};t.append(b)}(dlg.open?dlg:document.body).append(t);t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),undo?8000:4000)}
+const shut=()=>{freeToast();dlg.close()};
+function touch(){q.fresh='';q.updated=Date.now();save()}
+function change(fn,msg){ // structural edit; msg makes it undoable
+ const before=copy(q);fn();touch();renderEd();
+ if(msg)toast(msg,()=>{const n=db.quotes.findIndex(x=>x.id===before.id);if(n<0)return;db.quotes[n]=before;q=before;save();renderEd()});
+}
+const swap=(a,n)=>{[a[n-1],a[n]]=[a[n],a[n-1]]};
+
+const A={
+ new:dNew,saved:dSaved,rates:dRates,biz:dBiz,close:shut,
+ make(e){makeNew(e.t);if(dlg.open)shut();renderEd();scrollTo(0,0)},
+ tabE(){tab(false)},tabP(){tab(true)},
+ pdf(){const old=document.title;document.title=['Quotation',q.no,q.client.name].filter(Boolean).join(' ').replace(/[\\/:*?"<>|.]+/g,'-');
+  addEventListener('afterprint',()=>{document.title=old},{once:true});print()},
+ sadd(){change(()=>q.sections.push({title:'New section',note:'',items:[I('')]}))},
+ sup(e){change(()=>swap(q.sections,+e.s))},
+ scopy(e){change(()=>{const s=copy(q.sections[e.s]);s.title+=' (copy)';q.sections.splice(+e.s+1,0,s)})},
+ sdel(e){change(()=>q.sections.splice(e.s,1),'Section removed.')},
+ iadd(e){change(()=>q.sections[e.s].items.push(I('')));const a=document.querySelectorAll(`[data-k^="sections.${e.s}."][data-k$=".name"]`);a[a.length-1].focus()},
+ iup(e){change(()=>swap(q.sections[e.s].items,+e.i))},
+ idel(e){change(()=>q.sections[e.s].items.splice(e.i,1),'Item removed.')},
+ irate(e){const i=q.sections[e.s].items[e.i];if(!i.name.trim()||!num(i.rate))return toast('Enter an item name and rate first.');
+  const r=findRate(i.name);if(r){r.rate=i.rate;r.unit=i.unit}else db.rates.push({name:i.name.trim(),spec:i.spec,unit:i.unit,rate:i.rate});if(save())toast('Rate saved for '+i.name+'.')},
+ cadd(){change(()=>q.charges.push({name:'',amt:''}))},cdel(e){change(()=>q.charges.splice(e.i,1),'Charge removed.')},
+ padd(){change(()=>q.pay.push({name:'',pct:''}))},pdel(e){change(()=>q.pay.splice(e.i,1),'Stage removed.')},
+ radd(){db.rates.push({name:'',spec:'',unit:'Sqft',rate:''});save();dRates();const a=dlg.querySelectorAll('[data-r$=".name"]');a[a.length-1].focus()},
+ rdel(e){const [r]=db.rates.splice(e.i,1);save();dRates();toast('Rate removed.',()=>{db.rates.splice(e.i,0,r);save();if(dlg.open)dRates()})},
+ qopen(e){q=db.quotes.find(x=>x.id===e.id);save();shut();renderEd();scrollTo(0,0)},
+ qcopy(e){const c=copy(db.quotes.find(x=>x.id===e.id));Object.assign(c,{id:uid(),fresh:'',no:nextNo(),date:today(),updated:Date.now()});db.quotes.unshift(c);q=c;save();shut();renderEd();toast('Copied as '+c.no+'.')},
+ qdel(e){const n=db.quotes.findIndex(x=>x.id===e.id),x=db.quotes[n],was=q;db.quotes.splice(n,1);let made=null;
+  if(q===x){q=db.quotes[0];if(!q){makeNew('kitchen');made=q}}save();renderEd();dSaved();
+  toast('Quote deleted.',()=>{if(made)db.quotes=db.quotes.filter(y=>y!==made);db.quotes.splice(n,0,x);q=was;save();renderEd();if(dlg.open)dSaved()})},
+ backup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download=`addwith-quotes-backup-${today()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)},
+ restore(){pick('.json,application/json',async file=>{
+  let d;try{d=JSON.parse(await file.text())}catch{}
+  if(!d||!Array.isArray(d.quotes))return toast('That file is not a quotation backup.');
+  const n=fixDb(d),old=copy(db);
+  for(const x of n.quotes){const i=db.quotes.findIndex(y=>y.id===x.id);if(i<0)db.quotes.push(x);else if(x.updated>db.quotes[i].updated)db.quotes[i]=x}
+  for(const r of n.rates){const h=findRate(r.name);if(!h)db.rates.push(r);else if(!num(h.rate))Object.assign(h,r)}
+  if(JSON.stringify(db.biz)===JSON.stringify(BIZ))db.biz=n.biz;
+  q=db.quotes.find(x=>x.id===q.id);save();renderEd();dSaved();
+  toast('Backup restored.',()=>{db=fixDb(old);q=db.quotes.find(x=>x.id===db.cur)||db.quotes[0];save();renderEd();if(dlg.open)dSaved()})})},
+ logo(){pick('image/png,image/jpeg,image/webp',file=>{const im=new Image(),u=URL.createObjectURL(file);
+  im.onload=()=>{const k=Math.min(1,600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);db.biz.logo=c.toDataURL('image/png');URL.revokeObjectURL(u);save();renderDoc();dBiz()};
+  im.onerror=()=>toast('That image could not be opened.');im.src=u})},
+ logox(){db.biz.logo='';save();renderDoc();dBiz()}
+};
+function pick(accept,fn){const i=$('#file');i.accept=accept;i.value='';i.onchange=()=>i.files[0]&&fn(i.files[0]);i.click()}
+function tab(p){document.body.classList.toggle('pv',p);$('#tabE').setAttribute('aria-pressed',!p);$('#tabP').setAttribute('aria-pressed',p);fit();scrollTo(0,0)}
+function fit(){const w=$('#view').clientWidth;if(w)$('#doc').style.setProperty('--z',Math.min(1.15,w/794))}
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b.dataset)});
+document.addEventListener('input',e=>{
+ const t=e.target,v=t.type==='checkbox'?t.checked:t.value,d=t.dataset;
+ const set=(o,p)=>{const k=p.split('.'),l=k.pop();for(const x of k)o=o[x];o[l]=v};
+ if(d.k){set(q,d.k);touch();if(d.k==='mode')renderEd();else refresh()}
+ else if(d.r){set(db.rates,d.r);save()}
+ else if(d.b){db.biz[d.b]=v;save();renderDoc()}
+});
+document.addEventListener('change',e=>{ // picking a known item fills its saved rate
+ const u=/^sections\.(\d+)\.items\.(\d+)\.unit$/.exec(e.target.dataset.k||'');
+ if(u)return fixQty(u[1],u[2]);
+ const m=/^sections\.(\d+)\.items\.(\d+)\.name$/.exec(e.target.dataset.k||'');if(!m)return;
+ const i=q.sections[m[1]].items[m[2]],r=findRate(i.name);
+ if(r&&!num(i.rate)){i.unit=r.unit;i.rate=r.rate;i.spec||=r.spec;touch();
+  const p=`sections.${m[1]}.items.${m[2]}.`;for(const k of ['unit','rate','spec']){const el=document.querySelector(`[data-k="${p+k}"]`);if(el)el.value=i[k]}fixQty(m[1],m[2])}
+});
+function fixQty(s,n){const i=q.sections[s].items[n];if(bySize(i.unit)&&i.qty==='1'&&!num(i.w))i.qty='';else if(!bySize(i.unit)&&!i.qty)i.qty='1';
+ const el=document.querySelector(`[data-k="sections.${s}.items.${n}.qty"]`);if(el)el.value=i.qty;touch();refresh()}
+dlg.addEventListener('close',()=>{freeToast();$('#names').innerHTML=db.rates.filter(r=>r.name.trim()).map(r=>`<option value="${esc(r.name)}">`).join('')});
+addEventListener('storage',e=>{if(e.key===KEY){const id=q.id;load();q=db.quotes.find(x=>x.id===id)||q;renderEd()}});
+const ro=new ResizeObserver(fit);ro.observe($('#view'));
+load();renderEd();
+}
+</script>
+</body>
+</html>
