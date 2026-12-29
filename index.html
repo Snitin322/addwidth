@@ -40,7 +40,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;pad
 .card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:16px}
 .card>h2{font-size:20px;color:var(--navy);margin-bottom:12px}
 .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}
-.wide{grid-column:1/-1}
+.wide,label:has([data-k=show]){grid-column:1/-1}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .hint{font-size:14px;color:var(--soft);margin:8px 0 0}
 .warn{color:var(--red);font-weight:500}
@@ -211,7 +211,7 @@ const logoOk=s=>/^data:image\/(png|jpeg|webp);base64,[\w+/=]+$/.test(s)?s:'';
 function fixQ(q){ // make any stored or imported quote safe to use
  const o=str(q,['id','no','date','title','valid','lump','disc','discType','gst','specs','terms','size','mode','kind','fresh']);
  o.id||=uid();if(!UNITSZ[o.size])o.size='in';if(!['lump','direct'].includes(o.mode))o.mode='items';if(o.discType!=='pct')o.discType='amt';
- o.show=['full','price','total'].includes(q?.show)?q.show:q?.showRates===false?'total':'full';o.gstOn=!!q?.gstOn;o.updated=Number(q?.updated)||0;
+ o.show=['full','price','total','material'].includes(q?.show)?q.show:q?.showRates===false?'total':'full';o.gstOn=!!q?.gstOn;o.updated=Number(q?.updated)||0;
  o.client=str(q?.client,['name','phone','address','project']);
  o.sections=arr(q?.sections).map(s=>({...str(s,['title','note']),items:arr(s?.items).map(i=>{const x=str(i,['name','spec','w','h','qty','unit','rate','price']);if(!UNITS.includes(x.unit))x.unit='Nos';return x})}));
  o.charges=arr(q?.charges).map(c=>str(c,['name','amt']));o.pay=arr(q?.pay).map(c=>str(c,['name','pct']));
@@ -276,15 +276,15 @@ function words(n){
 
 /* ---------- quotation (preview and PDF) ---------- */
 function renderDoc(){
- const b=db.biz,c=calc(),lump=q.mode==='lump',rates=!lump&&q.show!=='total',rateCol=q.mode==='items'&&q.show==='full'; // rates = price column
- const sized=q.sections.some(s=>s.items.some(i=>num(i.w)||num(i.h)));
- const cols=3+(sized?1:0)+(rates?1:0)+(rateCol?1:0);
+ const b=db.biz,c=calc(),lump=q.mode==='lump',mat=q.show==='material',matCol=mat&&q.sections.some(s=>s.items.some(i=>i.spec.trim())),rates=!lump&&!mat&&q.show!=='total',rateCol=q.mode==='items'&&q.show==='full'; // rates = price column
+ const sized=!mat&&q.sections.some(s=>s.items.some(i=>num(i.w)||num(i.h)));
+ const cols=mat?(matCol?3:2):3+(sized?1:0)+(rates?1:0)+(rateCol?1:0);
  const size=i=>{const w=num(i.w),h=num(i.h);if(!w&&!h)return'';const n=num(i.qty),u={in:'in',ft:'ft',mm:'mm'}[q.size];
   return [w,h].filter(Boolean).map(qtyf).join(' × ')+' '+u+(n>1&&(i.unit==='Sqft'&&w&&h||i.unit==='Rft'&&w)?`, ${qtyf(n)} nos`:'')};
  const qt=i=>{const m=measure(i);return i.unit==='Lump sum'&&m===1?'Lump sum':m?qtyf(m)+' '+esc(i.unit):''};
  const rows=q.sections.map((s,x)=>`<tr class="s"><td>${String.fromCharCode(65+x%26)}</td><td colspan="${cols-(rates?2:1)}">${esc(s.title)}</td>${rates?`<td class="r">${secTotal(s)?inr(secTotal(s)):''}</td>`:''}</tr>`
   +(s.note.trim()?`<tr class="t"><td></td><td colspan="${cols-1}">${esc(s.note.trim())}</td></tr>`:'')
-  +s.items.filter(i=>i.name.trim()||i.spec.trim()||num(i.rate)||num(i.price)).map((i,n)=>`<tr><td>${n+1}</td><td><b>${esc(i.name)}</b>${i.spec.trim()?`<small>${esc(i.spec.trim())}</small>`:''}</td>${sized?`<td class="r">${size(i)}</td>`:''}<td class="r">${qt(i)}</td>${rateCol?`<td class="r">${num(i.rate)?'₹'+qtyf(num(i.rate)):'–'}</td>`:''}${rates?`<td class="r">${amount(i)?inr(amount(i)):'–'}</td>`:''}</tr>`).join('')).join('');
+  +s.items.filter(i=>i.name.trim()||i.spec.trim()||num(i.rate)||num(i.price)).map((i,n)=>`<tr><td>${n+1}</td><td><b>${esc(i.name)}</b>${i.spec.trim()&&!mat?`<small>${esc(i.spec.trim())}</small>`:''}</td>${matCol?`<td style="white-space:pre-line">${esc(i.spec.trim())}</td>`:''}${sized?`<td class="r">${size(i)}</td>`:''}${mat?'':`<td class="r">${qt(i)}</td>`}${rateCol?`<td class="r">${num(i.rate)?'₹'+qtyf(num(i.rate)):'–'}</td>`:''}${rates?`<td class="r">${amount(i)?inr(amount(i)):'–'}</td>`:''}</tr>`).join('')).join('');
  const li=(h,s)=>lines(s).length?`<div class="blk"><h3>${h}</h3><ul>${lines(s).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:'';
  const dl=o=>'<dl>'+o.filter(x=>String(x[1]).trim()).map(x=>`<dt>${x[0]}</dt><dd>${esc(x[1])}</dd>`).join('')+'</dl>';
  const tl=(a,v,k='')=>`<div class="${k}"><span>${a}</span><span>${v}</span></div>`;
@@ -295,12 +295,12 @@ function renderDoc(){
  <h2>${esc(q.title)}</h2>
  <div class="meta">${dl([['Client',q.client.name],['Contact',q.client.phone],['Address',q.client.address],['Project',q.client.project]])}
  ${dl([['Quotation no.',q.no],['Date',showDate(q.date)],['Valid till',days?showDate(q.date,days):'']])}</div>
- <table><thead><tr><th class="n">No.</th><th>Description</th>${sized?'<th class="r">Size</th>':''}<th class="r">Quantity</th>${rateCol?'<th class="r">Rate</th>':''}${rates?`<th class="r">${rateCol?'Amount':'Price'}</th>`:''}</tr></thead><tbody>${rows}</tbody></table>
+ <table><thead><tr><th class="n">No.</th><th${matCol?' style="width:42%"':''}>Description</th>${matCol?'<th>Material used</th>':''}${sized?'<th class="r">Size</th>':''}${mat?'':'<th class="r">Quantity</th>'}${rateCol?'<th class="r">Rate</th>':''}${rates?`<th class="r">${rateCol?'Amount':'Price'}</th>`:''}</tr></thead><tbody>${rows}</tbody></table>
  <div class="tot">${c.sub!==c.total||q.charges.some(x=>num(x.amt))?tl('Work value',inr(c.work)):''}
  ${q.charges.filter(x=>num(x.amt)).map(x=>tl(esc(x.name||'Other charges'),inr(num(x.amt)))).join('')}
  ${c.disc?tl('Discount'+(q.discType==='pct'?` (${qtyf(Math.min(100,num(q.disc)))}%)`:''),'− '+inr(c.disc)):''}
  ${c.gst?(c.net!==c.work?tl('Total before GST',inr(c.net)):'')+tl(`GST (${qtyf(num(q.gst))}%)`,inr(c.gst)):''}
- ${tl('Total',inr(c.total),'f')}
+ ${tl(mat?'Final price':'Total',inr(c.total),'f')}
  <p class="words">${c.total?words(c.total):''}${q.gstOn?'':(c.total?'<br>':'')+'GST not included'}</p></div>
  ${pay.length?`<div class="blk keep pay"><h3>Payment schedule</h3><table><tbody>${q.pay.map((p,i)=>num(p.pct)?`<tr><td>${esc(p.name)}</td><td class="r">${qtyf(num(p.pct))}%</td><td class="r">${inr(pa[i])}</td></tr>`:'').join('')}</tbody></table></div>`:''}
  ${li('Materials and inclusions',q.specs)}
@@ -314,11 +314,12 @@ const f=(l,k,v,x='')=>`<label ${x.includes('wide')?'class="wide"':''}>${l}<input
 const N='inputmode="decimal" autocomplete="off"';
 const opt=(o,v)=>o.map(([a,b])=>`<option value="${a}" ${a===v?'selected':''}>${b}</option>`).join('');
 const sel=(l,k,o,v)=>`<label>${l}<select data-k="${k}">${opt(o,v)}</select></label>`;
+const MATO=['material','Materials and final price'];
 const unitO=UNITS.map(u=>[u,u]);
 function itemH(i,s,n){
  const k=`sections.${s}.items.${n}.`,lump=q.mode==='lump',d=`data-s="${s}" data-i="${n}"`;
  return `<div class="item"><div class="top"><b>${n+1}</b><input data-k="${k}name" value="${esc(i.name)}" list="names" placeholder="Item name" aria-label="Item name"><button data-a="iup" ${d} aria-label="Move item up" title="Move up" ${n?'':'disabled'}>↑</button><button class="del" data-a="idel" ${d} aria-label="Remove item" title="Remove">✕</button></div>
- <textarea rows="1" data-k="${k}spec" placeholder="Details: material, finish, drawers (optional)" aria-label="Item details" style="margin-top:8px">${esc(i.spec)}</textarea>
+ <textarea rows="${Math.max(1,lines(i.spec).length)}" data-k="${k}spec" placeholder="${q.show==='material'?'Material used: board, shutter, finish, hardware':'Details: material, finish, drawers (optional)'}" aria-label="Item details" style="margin-top:8px">${esc(i.spec)}</textarea>
  <div class="nums">${f('Width',k+'w',i.w,N)}${f('Height',k+'h',i.h,N)}${f('Qty',k+'qty',i.qty,N)}${sel('Unit',k+'unit',unitO,i.unit)}${lump?'':q.mode==='direct'?f('Price ₹',k+'price',i.price,N):f('Rate ₹',k+'rate',i.rate,N)}<div class="amt" id="a${s}-${n}"></div></div>
  ${q.mode!=='items'?'':`<button class="txt" data-a="irate" ${d}>Save this rate to My rates</button>`}</div>`;
 }
@@ -332,7 +333,7 @@ function renderEd(){
  ${f('Heading on PDF','title',q.title,'wide')}${f('Quotation no.','no',q.no)}${f('Date','date',q.date,'type="date"')}${f('Valid for (days)','valid',q.valid,N)}
  ${sel('Pricing','mode',[['items','By rate'],['direct','Direct price'],['lump','One total price']],q.mode)}
  ${sel('Sizes are in','size',Object.entries(SZNAME),q.size)}
- ${lump?f('Total price ₹','lump',q.lump,N):sel('Client sees on PDF','show',q.mode==='direct'?[['price','Price of each item'],['total','Only the final total']]:[['full','Rate and price'],['price','Price only, no rate'],['total','Only the final total']],q.mode==='direct'&&q.show==='full'?'price':q.show)}</div>${q.mode==='direct'?'<p class="hint">Type the full price of each item. Size and quantity are only for information and do not change it.</p>':''}</section>
+ ${lump?f('Total price ₹','lump',q.lump,N):''}${sel('Client sees on PDF','show',lump?[['total','Items, quantity and total'],MATO]:q.mode==='direct'?[['price','Price of each item'],['total','Only the final total'],MATO]:[['full','Rate and price'],['price','Price only, no rate'],['total','Only the final total'],MATO],q.show==='material'?'material':lump?'total':q.mode==='direct'&&q.show==='full'?'price':q.show)}</div>${q.mode==='direct'?'<p class="hint">Type the full price of each item. Size and quantity are only for information and do not change it.</p>':''}</section>
  ${q.sections.map((s,x)=>`<section class="card sec"><div class="sech"><input data-k="sections.${x}.title" value="${esc(s.title)}" aria-label="Section name" placeholder="Section name"><div class="row"><button data-a="sup" data-s="${x}" aria-label="Move section up" title="Move up" ${x?'':'disabled'}>↑</button><button data-a="scopy" data-s="${x}">Copy</button><button data-a="sdel" data-s="${x}">Remove</button></div></div>
  <div class="secb"><textarea rows="${Math.max(1,lines(s.note).length)}" data-k="sections.${x}.note" aria-label="Section notes" placeholder="Notes for this section: shutter, handle, colour code (optional)">${esc(s.note)}</textarea>
  ${s.items.map((i,n)=>itemH(i,x,n)).join('')}<div class="row" style="justify-content:space-between"><button data-a="iadd" data-s="${x}">Add item</button><strong id="s${x}"></strong></div></div></section>`).join('')}
@@ -437,7 +438,7 @@ document.addEventListener('input',e=>{
  const t=e.target,v=t.type==='checkbox'?t.checked:t.value,d=t.dataset;
  const set=(o,p)=>{const k=p.split('.'),l=k.pop();for(const x of k)o=o[x];o[l]=v};
  if(d.k){set(q,d.k);if(d.k==='mode'&&v==='direct')q.sections.forEach(s=>s.items.forEach(i=>{if(!num(i.price)&&byRate(i))i.price=String(byRate(i))})); // start from prices already worked out
-  touch();if(d.k==='mode')renderEd();else refresh()}
+  touch();if(d.k==='mode'||d.k==='show'){renderEd();document.querySelector(`[data-k="${d.k}"]`).focus({preventScroll:true})}else refresh()}
  else if(d.r){set(db.rates,d.r);save()}
  else if(d.b){db.biz[d.b]=v;save();renderDoc()}
 });
